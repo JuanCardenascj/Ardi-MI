@@ -1,3 +1,9 @@
+    #Comentario de prueba
+this_is_an_error = "Este es un error de prueba para verificar el manejo de errores en la API"
+ERROR
+ERROR...!!!!
+TRUIE=FALSE!.2{}
+
 from fastapi import FastAPI
 from pydantic import BaseModel
 import psycopg2
@@ -67,6 +73,3 @@ def crear_solicitud(solicitud: Solicitud):
         }
     except Exception as e:
         return {"error": str(e)}
-
-    #Comentario de prueba
-this_is_an_error = "Este es un error de prueba para verificar el manejo de errores en la API"
