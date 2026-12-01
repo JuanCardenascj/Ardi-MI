@@ -1,0 +1,26 @@
+version: 2.1
+
+jobs:
+  build-and-push:
+    docker:
+      - image: cimg/base:2024.01
+    steps:
+      - checkout
+      - setup_remote_docker
+      - run:
+          name: Build Docker Image
+          command: |
+            docker compose build
+            docker tag ardi_jenkins_test-api:latest $DOCKERHUB_USERNAME/ardi-api:latest
+            docker tag ardi_jenkins_test-api:latest $DOCKERHUB_USERNAME/ardi-api:build-$CIRCLE_BUILD_NUM
+      - run:
+          name: Push to Docker Hub
+          command: |
+            echo $DOCKERHUB_PASS | docker login -u $DOCKERHUB_USERNAME --password-stdin
+            docker push $DOCKERHUB_USERNAME/ardi-api:latest
+            docker push $DOCKERHUB_USERNAME/ardi-api:build-$CIRCLE_BUILD_NUM
+
+workflows:
+  build-workflow:
+    jobs:
+      - build-and-push
