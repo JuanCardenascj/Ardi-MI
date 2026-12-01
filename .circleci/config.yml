@@ -13,8 +13,8 @@ jobs:
           name: Etiquetar y publicar en Docker Hub
           command: |
             echo "$DOCKERHUB_PASS" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
-            docker tag ardi_jenkins_test-api:latest $DOCKERHUB_USERNAME/ardi-api:latest
-            docker tag ardi_jenkins_test-api:latest $DOCKERHUB_USERNAME/ardi-api:build-$CIRCLE_BUILD_NUM
+            docker tag project-api:latest $DOCKERHUB_USERNAME/ardi-api:latest
+            docker tag project-api:latest $DOCKERHUB_USERNAME/ardi-api:build-$CIRCLE_BUILD_NUM
             docker push $DOCKERHUB_USERNAME/ardi-api:latest
             docker push $DOCKERHUB_USERNAME/ardi-api:build-$CIRCLE_BUILD_NUM
 
