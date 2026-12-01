@@ -1,4 +1,5 @@
-# Imagen oficial con versión fija (no "latest") FROM python:3.11-slim
+# Imagen oficial con versión fija (no "latest") 
+FROM python:3.11-slim
 
 # Evitar que Python escriba archivos .pyc
 ENV PYTHONDONTWRITEBYTECODE=1
