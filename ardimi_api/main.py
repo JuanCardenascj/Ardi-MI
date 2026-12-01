@@ -69,3 +69,4 @@ def crear_solicitud(solicitud: Solicitud):
         return {"error": str(e)}
 
     #Comentario de prueba
+this_is_an_error = "Este es un error de prueba para verificar el manejo de errores en la API"
