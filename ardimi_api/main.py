@@ -1,8 +1,4 @@
-    #Comentario de prueba
-this_is_an_error = "Este es un error de prueba para verificar el manejo de errores en la API"
-ERROR
-ERROR...!!!!
-TRUIE=FALSE!.2{}
+this_is_an_error =
 
 from fastapi import FastAPI
 from pydantic import BaseModel
