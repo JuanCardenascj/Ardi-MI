@@ -12,12 +12,15 @@ pipeline {
         stage('Build') {
             steps {
                 echo 'Construyendo las imágenes de los contenedores...'
-                sh '''
-                    echo "DB_NAME=ardi_db" > .env
-                    echo "DB_USER=ardi_user" >> .env
-                    echo "DB_PASSWORD=ardi_password" >> .env
-                '''
+                withCredentials([string(credentialsId: 'db-password', variable: 'DB_PASS_SECRET')]) {
+                    sh '''
+                        echo "DB_NAME=ardi_db" > .env
+                        echo "DB_USER=ardi_user" >> .env
+                        echo "DB_PASSWORD=$DB_PASS_SECRET" >> .env
+                    '''
+                }
                 sh 'docker compose build'
+                sh 'docker tag ardi_jenkins_test-api:latest ardi_api:build-${BUILD_NUMBER}'
             }
         }
         stage('Test - Comunicación Real') {
