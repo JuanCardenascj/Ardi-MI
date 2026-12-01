@@ -1,5 +1,3 @@
-this_is_an_error =
-
 from fastapi import FastAPI
 from pydantic import BaseModel
 import psycopg2

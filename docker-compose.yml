@@ -42,5 +42,3 @@ networks:
 
 volumes:
   db_data:
-
-  this_is_an_error_proposit =
