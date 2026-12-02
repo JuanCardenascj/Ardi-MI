@@ -25,7 +25,7 @@ class Solicitud(BaseModel):
 
 @app.get("/")
 def read_root():
-    return {"mensaje": "API Ardi-MI - Bienvenido ARDI_MI"}
+    return {"mensaje": "API Ardi-MI - Video de sustentación"}
 
 @app.post("/solicitudes")
 def crear_solicitud(solicitud: Solicitud):
