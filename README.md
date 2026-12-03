@@ -110,16 +110,17 @@ text
 
 ![Docker Build CI](https://github.com/JuanCardenascj/Ardi-MI/actions/workflows/ci.yml)
 
-Este proyecto implementa una solución completa de Integración Continua (CI) para la empresa Ardi-MI. Utiliza **Docker** para la contenerización de microservicios y **Jenkins** como orquestador principal del pipeline de construcción, pruebas y despliegue automatizado.
+Este proyecto implementa una solución completa de Integración Continua (CI/CD) para la empresa Ardi-MI. Utiliza **Docker** para la contenerización de microservicios, **Jenkins** como orquestador local, y **GitHub Actions** y **CircleCI** como servicios de CI en la nube, incluyendo la publicación automatizada de imágenes en **Docker Hub**.
 
 ## 📋 Tabla de Contenidos
-1. [Requisitos Previos](#️-requisitos-previos)
+1. [Requisitos Previos](#-requisitos-previos)
 2. [Estructura del Proyecto](#-estructura-del-proyecto)
-3. [Ejecución Local con Docker (Entrega 1)](#-ejecución-local-con-docker-entrega-1)
-4. [Pipeline de Jenkins (Entrega 2)](#-pipeline-de-jenkins-entrega-2)
-5. [Prueba de Comunicación Automatizada](#-prueba-de-comunicación-automatizada)
-6. [Buenas Prácticas y Seguridad](#-buenas-prácticas-y-seguridad)
-7. [Solución de Problemas (Troubleshooting)](#-solución-de-problemas-troubleshooting)
+3. [Entrega 1: Ejecución Local con Docker](#-entrega-1-ejecución-local-con-docker)
+4. [Entrega 2: Pipeline de Jenkins](#-entrega-2-pipeline-de-jenkins)
+5. [Entrega 3: Integración Continua en la Nube (GitHub Actions y CircleCI)](#-entrega-3-integración-continua-en-la-nube-github-actions-y-circleci)
+6. [Prueba de Comunicación Automatizada](#-prueba-de-comunicación-automatizada)
+7. [Buenas Prácticas y Seguridad](#-buenas-prácticas-y-seguridad)
+8. [Solución de Problemas (Troubleshooting)](#-solución-de-problemas-troubleshooting)
 
 ---
 
@@ -128,31 +129,31 @@ Este proyecto implementa una solución completa de Integración Continua (CI) pa
 Para ejecutar este proyecto correctamente, asegúrate de tener instalado:
 - **Docker Desktop** (Windows/Mac) o Docker Engine (Linux). *Es indispensable para levantar los contenedores.*
 - **Git** para clonar el repositorio y gestionar el control de versiones.
-- **Jenkins** (Opcional, solo si deseas ejecutar el pipeline localmente). Se incluye un `Dockerfile.jenkins` personalizado para facilitar su despliegue.
+- **Jenkins** (Opcional, solo si deseas ejecutar el pipeline localmente). Se incluye un `Dockerfile.jenkins` personalizado.
 
 ---
 
 ## 📁 Estructura del Proyecto
 
-El repositorio está organizado de la siguiente manera para separar responsabilidades:
+El repositorio está organizado de la siguiente manera:
 
 ```text
 Ardi-MI/
-├── .github/workflows/    # Configuración de CI con GitHub Actions (Entrega 1)
-├── ardimi_api/           # Código fuente del microservicio (Python/FastAPI)
+├── .github/workflows/    # CI con GitHub Actions
+├── .circleci/            # CI con CircleCI (publica en Docker Hub)
+├── ardimi_api/           # Código fuente de la API (Python/FastAPI)
 │   ├── Dockerfile        # Imagen base de la API
 │   ├── main.py           # Lógica de endpoints y conexión a DB
 │   └── requirements.txt  # Dependencias de Python
-├── frontend/             # Interfaz de usuario (carpeta base)
-├── .env.example          # Plantilla de variables de entorno (SIN datos reales)
+├── frontend/             # Interfaz de usuario
+├── .env.example          # Plantilla de variables de entorno
+├── CHANGELOG.md          # Historial de versiones (SemVer)
 ├── docker-compose.yml    # Orquestación de servicios (API + PostgreSQL)
 ├── Dockerfile.jenkins    # Imagen personalizada de Jenkins con Docker y Compose
 ├── Jenkinsfile           # Pipeline como código para Jenkins (CI/CD)
 └── README.md             # Documentación principal del proyecto
-
-
-## 🐳 Ejecución Local con Docker (Entrega 1)
-Para levantar el proyecto en tu entorno local y probar la aplicación manualmente, sigue estos pasos:
+🐳 Entrega 1: Ejecución Local con Docker
+Para levantar el proyecto en tu entorno local, sigue estos pasos:
 
 1. Clonar el repositorio
 bash
@@ -163,44 +164,36 @@ Copia el archivo de ejemplo y renómbralo. Nunca subas el archivo .env real al r
 
 bash
 cp .env.example .env
-Abre el archivo .env recién creado y asigna valores seguros para:
-
-DB_NAME (ardi_MI)
-DB_USER (ardi_MI)
-DB_PASSWORD (ardi_MI)
+Abre el archivo .env y asigna valores seguros para DB_NAME, DB_USER y DB_PASSWORD.
 
 3. Levantar los servicios
 bash
 docker compose up -d
-Este comando construirá las imágenes necesarias, creará la red interna y levantará los contenedores en segundo plano.
-
 4. Verificar el estado
 bash
 docker ps
 Deberías ver dos contenedores corriendo: ardi_api (puerto 8000) y ardi_db (PostgreSQL 15).
 
 5. Acceder a la API
-La API estará disponible en http://localhost:8000. Puedes probar el endpoint de salud en http://localhost:8000/docs.
+La API estará disponible en http://localhost:8000. Puedes probar los endpoints en http://localhost:8000/docs.
 
-⚙️ Pipeline de Jenkins (Entrega 2)
-El pipeline está definido como código en el archivo Jenkinsfile. Jenkins no solo construye las imágenes, sino que valida la comunicación entre los contenedores antes de dar el visto bueno.
+⚙️ Entrega 2: Pipeline de Jenkins
+El pipeline está definido como código en el archivo Jenkinsfile. Incluye las siguientes etapas:
 
-Etapas del Pipeline:
-Checkout: Clona el código fuente más reciente desde la rama main de GitHub.
+Checkout: Clona el código desde GitHub.
 
-Build: Inyecta las variables de entorno necesarias de forma temporal y ejecuta docker compose build para construir las imágenes de la API y la Base de Datos.
+Build: Construye las imágenes y aplica el etiquetado con docker tag usando el número de build.
 
-Test (Prueba Real): Levanta los contenedores con docker compose up -d, espera 15 segundos a que la DB esté lista y ejecuta un script interno de Python dentro del contenedor ardi_api para hacer una petición POST al endpoint /solicitudes. Si la API no responde con Status 200, el pipeline falla.
+Test: Levanta los contenedores y hace una petición POST usando Python para verificar la comunicación con la DB.
 
-Post-actions: Se ejecuta siempre (always). Limpia el entorno con docker compose down -v para no dejar volúmenes ni contenedores huérfanos.
+Post-actions: Limpia el entorno con docker compose down -v.
 
 ¿Cómo ejecutar Jenkins localmente?
-Construir la imagen personalizada de Jenkins (incluye Docker y Compose):
+Construir la imagen personalizada:
 
 bash
 docker build -t mi-jenkins-docker -f Dockerfile.jenkins .
-Levantar el contenedor de Jenkins:
-(Nota: Se mapea el socket de Docker para que Jenkins pueda crear contenedores en tu máquina host).
+Levantar el contenedor:
 
 bash
 docker run -d --name jenkins-ardi -p 8080:8080 -p 50000:50000 \
@@ -211,22 +204,28 @@ Obtener contraseña inicial:
 
 bash
 docker exec jenkins-ardi cat /var/jenkins_home/secrets/initialAdminPassword
-Configurar el Job en la interfaz web (http://localhost:8080):
+Configurar el Job en http://localhost:8080: Tipo Pipeline, SCM Git, rama */main, script Jenkinsfile.
 
-Tipo: Pipeline.
+☁️ Entrega 3: Integración Continua en la Nube (GitHub Actions y CircleCI)
+Esta entrega final consolida la plataforma integrando dos servicios de CI en la nube adicionales a Jenkins.
 
-Configuración: Pipeline script from SCM.
+1. GitHub Actions (Primer servicio en la nube)
+Configurado en .github/workflows/ci.yml. Se dispara automáticamente en cada push o pull request a la rama main. Su función es construir las imágenes y verificar que no haya errores de compilación.
 
-URL del repositorio: https://github.com/JuanCardenascj/Ardi-MI.git.
+2. CircleCI (Segundo servicio en la nube)
+Configurado en .circleci/config.yml. Además de construir las imágenes, publica la imagen de la API en Docker Hub (juancardevs/ardi-api) con los tags latest y build-<número>.
 
-Rama: */main.
+Requiere las variables de entorno DOCKERHUB_USERNAME y DOCKERHUB_PASS configuradas en CircleCI.
 
-Ruta del script: Jenkinsfile.
+3. Mejoras aplicadas a Jenkins (Retroalimentación)
+Se aplicaron las mejoras sugeridas en la retroalimentación de la Entrega 2:
 
-Ejecutar: Haz clic en Build Now.
+Seguridad: Uso de withCredentials para enmascarar la contraseña de la base de datos en los logs.
+
+Trazabilidad: Uso de docker tag con la variable BUILD_NUMBER para etiquetar las imágenes.
 
 🧪 Prueba de Comunicación Automatizada
-El punto central de la Integración Continua es que el pipeline verifique que la aplicación realmente funciona. Dado que la imagen de Python es ligera (no trae curl), el Jenkinsfile utiliza el propio intérprete de Python dentro del contenedor para hacer la prueba:
+Dado que la imagen de Python es ligera (no trae curl), el Jenkinsfile utiliza el propio intérprete de Python dentro del contenedor para hacer la prueba de ida y vuelta:
 
 bash
 docker exec ardi_api python -c "
@@ -239,19 +238,22 @@ try:
 except Exception as e:
     exit(1)
 "
-Si el comando anterior devuelve un Status 200, significa que la API se comunicó exitosamente con PostgreSQL usando el nombre del servicio (db).
+Si devuelve un Status 200, la API se comunicó exitosamente con PostgreSQL usando el nombre del servicio (db).
 
 🔒 Buenas Prácticas y Seguridad
+Credenciales protegidas: Las contraseñas y tokens NUNCA se escriben en el código. Se usan las credenciales de Jenkins (withCredentials) y variables de entorno en CircleCI.
 
-1. Este repositorio implementa los siguientes estándares de seguridad e ingeniería:
-2. Credenciales protegidas: Las contraseñas de la base de datos y los tokens de GitHub NUNCA se escriben en el código fuente (ni en el Jenkinsfile).
-3. Uso de plantillas: Se incluye un archivo .env.example para que otros desarrolladores sepan qué variables necesitan, mientras que el archivo .env real está protegido en el .gitignore.
-4. Red interna de Docker: Los contenedores se comunican a través de la red ardi_network usando DNS interno (ej. db) en lugar de IPs fijas, garantizando portabilidad.
-5. Limpieza de entorno: El pipeline destruye sus propios recursos al terminar, evitando la acumulación de basura en el disco (docker compose down -v).
+Uso de plantillas: Se incluye un archivo .env.example para que otros desarrolladores sepan qué variables necesitan, mientras que el archivo .env real está en el .gitignore.
+
+Red interna de Docker: Los contenedores se comunican a través de la red ardi_network usando DNS interno (ej. db) en lugar de IPs fijas.
+
+Limpieza de entorno: El pipeline destruye sus propios recursos al terminar (docker compose down -v).
+
+Versionado: Se implementó un CHANGELOG.md con versionado semántico (SemVer).
 
 🚑 Solución de Problemas (Troubleshooting)
+Error de permisos en el socket: Asegúrate de ejecutar el contenedor de Jenkins con -v /var/run/docker.sock:/var/run/docker.sock.
 
-1. Si Jenkins falla al ejecutar el pipeline, verifica estos puntos:
-2. Error de permisos en el socket: Ocurre si Jenkins no está corriendo con el usuario correcto. Solución: Asegúrate de ejecutar el contenedor de Jenkins con -v /var/run/docker.sock:/var/run/docker.sock.
-3. Error curl: command not found: Es un error esperado si se intenta usar curl en la imagen de Python slim. Ya está solucionado en este repositorio usando un script interno de Python.
-4. Error de variables de entorno: Verifica que el Jenkinsfile esté inyectando correctamente las variables DB_NAME, DB_USER y DB_PASSWORD antes de llamar a docker compose up.
+Error curl: command not found: Solucionado usando un script interno de Python en lugar de curl dentro de la imagen slim.
+
+Error de variables de entorno: Verifica que el Jenkinsfile esté inyectando correctamente las variables DB_NAME, DB_USER y DB_PASSWORD antes de llamar a docker compose up.
