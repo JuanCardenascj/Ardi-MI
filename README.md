@@ -124,7 +124,7 @@ Este proyecto implementa una solución completa de Integración Continua (CI/CD)
 
 ---
 
-:package:
+:package::package::package::package::package::package::package::package::package::package::package::package::package:
 
 ## 🛠️ Requisitos Previos
 
