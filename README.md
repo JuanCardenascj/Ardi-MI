@@ -124,6 +124,8 @@ Este proyecto implementa una solución completa de Integración Continua (CI/CD)
 
 ---
 
+:package:
+
 ## 🛠️ Requisitos Previos
 
 Para ejecutar este proyecto correctamente, asegúrate de tener instalado:
@@ -152,6 +154,8 @@ Ardi-MI/
 ├── Dockerfile.jenkins    # Imagen personalizada de Jenkins con Docker y Compose
 ├── Jenkinsfile           # Pipeline como código para Jenkins (CI/CD)
 └── README.md             # Documentación principal del proyecto
+
+
 🐳 Entrega 1: Ejecución Local con Docker
 Para levantar el proyecto en tu entorno local, sigue estos pasos:
 
@@ -176,6 +180,9 @@ Deberías ver dos contenedores corriendo: ardi_api (puerto 8000) y ardi_db (Post
 
 5. Acceder a la API
 La API estará disponible en http://localhost:8000. Puedes probar los endpoints en http://localhost:8000/docs.
+
+
+
 
 ⚙️ Entrega 2: Pipeline de Jenkins
 El pipeline está definido como código en el archivo Jenkinsfile. Incluye las siguientes etapas:
