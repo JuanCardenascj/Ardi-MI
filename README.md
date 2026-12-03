@@ -213,6 +213,8 @@ bash
 docker exec jenkins-ardi cat /var/jenkins_home/secrets/initialAdminPassword
 Configurar el Job en http://localhost:8080: Tipo Pipeline, SCM Git, rama */main, script Jenkinsfile.
 
+
+
 ☁️ Entrega 3: Integración Continua en la Nube (GitHub Actions y CircleCI)
 Esta entrega final consolida la plataforma integrando dos servicios de CI en la nube adicionales a Jenkins.
 
@@ -231,6 +233,8 @@ Seguridad: Uso de withCredentials para enmascarar la contraseña de la base de d
 
 Trazabilidad: Uso de docker tag con la variable BUILD_NUMBER para etiquetar las imágenes.
 
+
+
 🧪 Prueba de Comunicación Automatizada
 Dado que la imagen de Python es ligera (no trae curl), el Jenkinsfile utiliza el propio intérprete de Python dentro del contenedor para hacer la prueba de ida y vuelta:
 
@@ -247,6 +251,8 @@ except Exception as e:
 "
 Si devuelve un Status 200, la API se comunicó exitosamente con PostgreSQL usando el nombre del servicio (db).
 
+
+
 🔒 Buenas Prácticas y Seguridad
 Credenciales protegidas: Las contraseñas y tokens NUNCA se escriben en el código. Se usan las credenciales de Jenkins (withCredentials) y variables de entorno en CircleCI.
 
@@ -257,6 +263,8 @@ Red interna de Docker: Los contenedores se comunican a través de la red ardi_ne
 Limpieza de entorno: El pipeline destruye sus propios recursos al terminar (docker compose down -v).
 
 Versionado: Se implementó un CHANGELOG.md con versionado semántico (SemVer).
+
+
 
 🚑 Solución de Problemas (Troubleshooting)
 Error de permisos en el socket: Asegúrate de ejecutar el contenedor de Jenkins con -v /var/run/docker.sock:/var/run/docker.sock.
